@@ -6,6 +6,7 @@ import {
   addCardContributions,
   addCardFiles,
   addCardLiveReads,
+  addCardMessageFiles,
   addCardMessagePictures,
   clearInterimAnswers,
   migrateCardEffects,
@@ -1608,6 +1609,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // Changes nothing; an older build refuses the profile on this entry alone
   // (docs/saved-data-compatibility.md, "A reword and a full approval card").
   guardStableWriteAsks,
+  // Files you sent: a card line's text files, and older first mate replies
+  // linked from their message (`addCardMessageFiles`). `CardStore` is the
+  // only writer; no published view reads it. Dropping the column reverses it.
+  addCardMessageFiles,
 ];
 
 /**

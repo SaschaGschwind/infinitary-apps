@@ -1055,6 +1055,7 @@ export class CardService {
         ...(who === "captain" && facts.attachments?.length
           ? { attachments: facts.attachments }
           : {}),
+        ...(who === "captain" && facts.files?.length ? { files: facts.files } : {}),
         ...(revision ? { revision } : {}),
         ...(facts.contributor ? { contributor: facts.contributor } : {}),
         ...(records ? { answersMessage } : {}),
