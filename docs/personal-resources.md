@@ -16,6 +16,8 @@ The maximum is 128 KiB per instruction file or SKILL.md.
 The reader lists at most 256 skills directly beneath `~/.agents/skills`, then `~/.claude/skills`; the first folder holding a name wins.
 Project skill names take precedence over personal names, including in the personal workspace.
 The `infinitary-axi` skill, which `infinitary-axi setup` writes for the person's own agents, is never listed: that command reads Infinitary as the person, never as the crew (`docs/axi-commands.md`).
+A skill the home's `~/.infinitary/personal-resources.json` names in `excludeSkills` is never listed either, in either folder, nor a plugin's skill of that name: the person keeps a skill for their own agent, such as one carrying a delivery procedure of its own, away from the crew (`excludedPersonalSkills`, `src/core/session/personalResources.ts`).
+No file excludes nothing; a file that is not JSON of that shape refuses the crewmate's session with its path rather than serving every skill.
 Links are supported, so a user's files managed elsewhere remain usable.
 The reader never writes to the home files or reads settings, MCP configuration, hooks, other agent folders or automatic notes, except which Claude Code plugins are on (below).
 The placed open order carries only the optional `personalResources` boolean; the files themselves travel once per version, never with a task (below).
