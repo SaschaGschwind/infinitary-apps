@@ -837,5 +837,7 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // and fold it under How this fits, with a finding the captain must decide on in the open.
   // Its search reaches closed tasks by several of the ask's words, after the plan fit evaluation's live run missed merged work;
   // How this fits is the first folded part, closed, labeled "How this fits" in English, and names only the closest tasks, as that plan specifies.
-  expect(hash(HANDOFF)).toBe("fae8f6a9f8e01df6b7ee17672fc0992073df14342f2a62db3e58ad185cbdc078");
+  // INF-7994 (the captain's "A tick the app draws on each part's row") asks careful review on each declared part's row, never as an option of another question,
+  // and drops the first mate's filing for a part whose own question chose it.
+  expect(hash(HANDOFF)).toBe("e5ce1b1a2cd15dfbff219c3fe12b446acdaa4147a575e1b444af88d7ef373823");
 });
