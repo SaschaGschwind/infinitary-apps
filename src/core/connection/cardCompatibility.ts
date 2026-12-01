@@ -46,7 +46,7 @@ export const WORK_UPDATE_SAVING = contractChange("work-update-saving");
 /** A Linux computer on its system package says so, and the device list carries it (`system-package-hello.md`). */
 export const SYSTEM_PACKAGE_HELLO = contractChange("system-package-hello");
 /** A computer's update its save's limit let go, with Update now (`update-save-limit.md`). */
-export const UPDATE_SAVE_LIMIT = contractChange("update-save-limit");
+export const UPDATE_LET_GO_CHANGE = contractChange("update-save-limit");
 /** A device's fields an older view's strict device list cannot read, by their names in its unread list. */
 const DEVICE_FIELDS = ["updateWork", "updating", "restarting", "systemPackage", "updateLetGo"];
 
