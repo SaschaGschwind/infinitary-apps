@@ -6,7 +6,6 @@ import {
   type RecognizerResponse,
   type SpeechAbilityRequest,
   type SpeechAbilityResponse,
-  speechDevice,
   type Transcriber,
   WHISPER_MODEL_ID,
   WHISPER_PIPELINE_OPTIONS,
@@ -15,10 +14,10 @@ import {
 /**
  * The voice helper's entry (docs/architecture.md section 8): Whisper in a
  * process of its own, an Electron utility process the main process starts
- * on the first recording and ends after three idle minutes
+ * on the first recording and ends after thirty idle minutes
  * (./voiceHelper.ts). ONNX Runtime's native build runs the model here on the
- * graphics provider it lists (`speechDevice`), so its graphics work and
- * memory stay out of the window and out of the process that draws it. Asked
+ * processor (`WHISPER_PIPELINE_OPTIONS`), so its work and memory stay out of
+ * the window and out of the process that draws it. Asked
  * what that library can do (`SpeechAbilityRequest`), it answers the
  * providers it lists without opening a graphics device.
  *
@@ -57,17 +56,16 @@ const handle = createRecognizerHandler(async () => {
   // end-to-end suite can show the voice controls without them), and the
   // GPU device is never opened.
   if (!existsSync(join(modelsDir, WHISPER_MODEL_ID, "config.json"))) return null;
-  const device = speechDevice((await libraryProviders()) ?? []);
-  if (!device) throw new Error("This computer's speech library cannot use its graphics card.");
   const { env, pipeline } = await import("@huggingface/transformers");
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
   env.localModelPath = modelsDir;
   env.useFSCache = false;
-  const asr = await pipeline("automatic-speech-recognition", WHISPER_MODEL_ID, {
-    ...WHISPER_PIPELINE_OPTIONS,
-    device,
-  });
+  const asr = await pipeline(
+    "automatic-speech-recognition",
+    WHISPER_MODEL_ID,
+    WHISPER_PIPELINE_OPTIONS,
+  );
   return asr as unknown as Transcriber;
 });
 
