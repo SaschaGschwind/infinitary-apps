@@ -8692,10 +8692,27 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "until": {
+                  "type": "number"
                 }
               },
               "required": [
                 "state",
+                "tasks"
+              ]
+            },
+            "updateLetGo": {
+              "type": "object",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
                 "tasks"
               ]
             },
@@ -9216,10 +9233,27 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "until": {
+                    "type": "number"
                   }
                 },
                 "required": [
                   "state",
+                  "tasks"
+                ]
+              },
+              "updateLetGo": {
+                "type": "object",
+                "properties": {
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
                   "tasks"
                 ]
               },
@@ -9972,6 +10006,10 @@
               "packageFallback": {
                 "type": "boolean",
                 "const": true
+              },
+              "now": {
+                "type": "boolean",
+                "const": true
               }
             },
             "additionalProperties": false
@@ -10210,10 +10248,27 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "until": {
+                    "type": "number"
                   }
                 },
                 "required": [
                   "state",
+                  "tasks"
+                ]
+              },
+              "updateLetGo": {
+                "type": "object",
+                "properties": {
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
                   "tasks"
                 ]
               },
@@ -11453,10 +11508,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "updateLetGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -11941,10 +12013,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "updateLetGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -12388,10 +12477,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "updateLetGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -13187,10 +13293,27 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "until": {
+                    "type": "number"
                   }
                 },
                 "required": [
                   "state",
+                  "tasks"
+                ]
+              },
+              "updateLetGo": {
+                "type": "object",
+                "properties": {
+                  "tasks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
                   "tasks"
                 ]
               },
@@ -19960,6 +20083,11 @@
                             "minLength": 1,
                             "maxLength": 64
                           },
+                          "updateNow": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "privateSite": {
                             "type": "string",
                             "minLength": 1,
@@ -20912,6 +21040,9 @@
               "update": {
                 "type": "string"
               },
+              "updateNow": {
+                "type": "string"
+              },
               "privateSite": {
                 "type": "string"
               },
@@ -21462,6 +21593,11 @@
                               "const": true
                             },
                             "update": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64
+                            },
+                            "updateNow": {
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64
@@ -49195,10 +49331,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "letGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -49344,10 +49497,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "letGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -49503,10 +49673,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "letGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -49574,8 +49761,20 @@
       "reach": "home",
       "request": {
         "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "now": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "additionalProperties": false
+          }
+        ],
         "items": false,
-        "maxItems": 0
+        "maxItems": 1
       },
       "response": {
         "anyOf": [
@@ -49718,10 +49917,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
               "state",
+              "tasks"
+            ]
+          },
+          "letGo": {
+            "type": "object",
+            "properties": {
+              "tasks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
               "tasks"
             ]
           },
@@ -93170,10 +93386,27 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "until": {
+                            "type": "number"
                           }
                         },
                         "required": [
                           "state",
+                          "tasks"
+                        ]
+                      },
+                      "letGo": {
+                        "type": "object",
+                        "properties": {
+                          "tasks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
                           "tasks"
                         ]
                       },
@@ -93826,6 +94059,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "until": {
+                "type": "number"
               }
             },
             "required": [
@@ -94026,6 +94262,11 @@
                                   "const": true
                                 },
                                 "update": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "updateNow": {
                                   "type": "string",
                                   "minLength": 1,
                                   "maxLength": 64
@@ -111801,6 +112042,11 @@
                             "minLength": 1,
                             "maxLength": 64
                           },
+                          "updateNow": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "privateSite": {
                             "type": "string",
                             "minLength": 1,
@@ -123123,10 +123369,27 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "until": {
+                  "type": "number"
                 }
               },
               "required": [
                 "state",
+                "tasks"
+              ]
+            },
+            "updateLetGo": {
+              "type": "object",
+              "properties": {
+                "tasks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
                 "tasks"
               ]
             },
