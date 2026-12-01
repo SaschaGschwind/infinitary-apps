@@ -6,7 +6,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SKILL_TEXT } from "../axi/captainCommands";
 import { readEnabledClaudePlugins } from "../claude/claudePlugins";
 import { INFINITARY_COMMAND } from "../integrations/commandWords";
-import { PERSONAL_FILE_BYTES, personalResources } from "./personalResources";
+import { PERSONAL_EXCLUDE_FILE, PERSONAL_FILE_BYTES, personalResources } from "./personalResources";
 
 function put(path: string, content: string) {
   mkdirSync(dirname(path), { recursive: true });
@@ -58,6 +58,45 @@ it("never hands a crewmate the skill infinitary-axi setup writes, in either skil
   }
   put(join(home, ".claude", "skills", "unique", "SKILL.md"), "unique body");
   expect(personalResources(home).skills.map((skill) => skill.name)).toEqual(["unique"]);
+});
+
+describe("the home's exclusion file", () => {
+  const names = (home: string) => personalResources(home).skills.map((skill) => skill.name);
+
+  it("keeps each named skill off the crew, in either skills folder, and renews the digest", () => {
+    const home = scratchDir("infinitary-personal-exclude-");
+    put(join(home, ".agents", "skills", "deliver", "SKILL.md"), "a delivery procedure of its own");
+    put(join(home, ".claude", "skills", "gate", "SKILL.md"), "a gate of its own");
+    put(join(home, ".agents", "skills", "tracker", "SKILL.md"), "how the tracker is reached");
+    const before = personalResources(home);
+    expect(before.skills.map((skill) => skill.name)).toEqual(["deliver", "tracker", "gate"]);
+    put(join(home, PERSONAL_EXCLUDE_FILE), JSON.stringify({ excludeSkills: ["deliver", "gate"] }));
+    const after = personalResources(home);
+    expect(after.skills.map((skill) => skill.name)).toEqual(["tracker"]);
+    expect(after.digests.skills).not.toBe(before.digests.skills);
+    expect(personalResources(home, new Set(["tracker"])).skills.map((skill) => skill.name)).toEqual(
+      [],
+    );
+  });
+
+  it("excludes nothing without the file, and refuses with its path when it is not the declared shape", () => {
+    const home = scratchDir("infinitary-personal-exclude-shape-");
+    put(join(home, ".agents", "skills", "deliver", "SKILL.md"), "a delivery procedure of its own");
+    expect(names(home)).toEqual(["deliver"]);
+    const file = join(home, PERSONAL_EXCLUDE_FILE);
+    for (const text of [
+      "not JSON",
+      "null",
+      "{}",
+      '{"excludeSkills": "deliver"}',
+      '{"excludeSkills": [1]}',
+    ]) {
+      put(file, text);
+      expect(() => names(home), text).toThrow(file);
+    }
+    put(file, '﻿{"excludeSkills": []}');
+    expect(names(home)).toEqual(["deliver"]);
+  });
 });
 
 // The captain's feature request: crew sessions load the skills of the Claude
