@@ -791,6 +791,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "names past the 32 oldest are left out of the reading; the task's own branch, its first name, stays in it",
     ),
   },
+  "src/shared/workUpdate.ts": {
+    // The captain picked 30 minutes, and letting the update go at it, on the plan that bounded the save.
+    UPDATE_SAVE_LIMIT_MS: record(
+      "the update is let go as Update later lets it go; Update now updates at once, and the carry-on row resumes each cut turn",
+    ),
+  },
   "src/shared/writeAsk.ts": {
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",

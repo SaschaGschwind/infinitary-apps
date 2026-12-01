@@ -396,6 +396,12 @@ export const remoteLoginUpdateOptionsSchema = z.strictObject({
   address: remoteLoginAddressSchema.optional(),
   confirm: z.string().min(1).max(160).optional(),
   packageFallback: z.literal(true).optional(),
+  /**
+   * Update now (docs/devices.md, "Saving work before an update"): its crew's
+   * running turns are cut from here, as for a computer that does not save its
+   * own work, instead of waiting for them.
+   */
+  now: z.literal(true).optional(),
 });
 export type RemoteLoginUpdateOptions = z.infer<typeof remoteLoginUpdateOptionsSchema>;
 
