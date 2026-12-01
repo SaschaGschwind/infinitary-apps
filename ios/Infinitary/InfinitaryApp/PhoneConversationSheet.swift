@@ -281,7 +281,7 @@ private struct PhoneConversationRoundView: View {
 
     private var you: some View {
         // A message that sent only pictures or files shows its rows alone, as on the Mac; the strip keeps its cue.
-        let rowsOnly = round.kind != .choice && round.shown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let rowsOnly = false && round.kind != .choice && round.shown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && (round.sent != nil || !round.files.isEmpty)
         let words = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.you)
             : round.cue
