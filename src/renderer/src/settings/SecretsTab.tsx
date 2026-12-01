@@ -435,6 +435,13 @@ function SecretsPage() {
               >
                 {SECRETS_WORDS.waiting}
               </Button>
+              <Button
+                variant="secondary"
+                pending={busy}
+                onClick={() => void act({ kind: "cancel-use", request: use.request })}
+              >
+                {m.settingsSecretsCancelRequest()}
+              </Button>
             </div>
           ))}
           <div hidden={managing} className="fm-secrets-collection">
