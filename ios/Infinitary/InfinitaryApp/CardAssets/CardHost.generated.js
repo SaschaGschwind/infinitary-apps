@@ -55955,6 +55955,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Starts when you approve this plan`;
   }
+  function planPartsApproveAxis() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توافق`;
+      case "de":
+        return `Du gibst frei`;
+      case "es":
+        return `Apruebas`;
+      case "fr":
+        return `Vous approuvez`;
+      case "ja":
+        return `承認`;
+      case "ko":
+        return `승인`;
+      case "pt-BR":
+        return `Você aprova`;
+      case "zh-Hans":
+        return `你批准`;
+      case "zh-Hant":
+        return `你核准`;
+      case "en-XA":
+        return `[Ýöû áþþŕöṽé ~~~~]`;
+      case "ar-XB":
+        return `‮You approve‬`;
+    }
+    return `You approve`;
+  }
+  function planPartsBarsNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل الأشرطة بالطول نفسه: يعرف التطبيق ترتيب بدء الأجزاء، لا المدة التي يستغرقها كل منها.`;
+      case "de":
+        return `Jeder Balken ist gleich lang: Die App kennt die Reihenfolge, in der Teile starten, nicht wie lange einer dauert.`;
+      case "es":
+        return `Todas las barras miden lo mismo: la app sabe en qué orden empiezan las partes, no cuánto tarda cada una.`;
+      case "fr":
+        return `Chaque barre a la même longueur : l’app connaît l’ordre de démarrage des parties, pas leur durée.`;
+      case "ja":
+        return `どのバーも同じ長さです。アプリはパートが始まる順番を知っていますが、それぞれにかかる時間は知りません。`;
+      case "ko":
+        return `모든 막대는 같은 길이예요. 앱은 부분이 시작되는 순서는 알지만, 각각 얼마나 걸리는지는 몰라요.`;
+      case "pt-BR":
+        return `Todas as barras têm o mesmo tamanho: o app sabe a ordem em que as partes começam, não quanto tempo cada uma leva.`;
+      case "zh-Hans":
+        return `每条横条画得一样长：应用知道各部分开始的顺序，但不知道每部分需要多久。`;
+      case "zh-Hant":
+        return `每條橫條畫得一樣長：應用程式知道各部分開始的順序，但不知道每部分需要多久。`;
+      case "en-XA":
+        return `[Éṽéŕý ƀáŕ îš ðŕáŵñ ţĥé šáɱé ļéñĝţĥ: ţĥé áþþ ķñöŵš ţĥé öŕðéŕ þáŕţš šţáŕţ îñ, ñöţ ĥöŵ ļöñĝ öñé ţáķéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every bar is drawn the same length: the app knows the order parts start in, not how long one takes.‬`;
+    }
+    return `Every bar is drawn the same length: the app knows the order parts start in, not how long one takes.`;
+  }
   function planPartsLead() {
     switch (currentLanguage()) {
       case "ar":
@@ -56063,6 +56117,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Asks you when you approve this plan‬`;
     }
     return `Asks you when you approve this plan`;
+  }
+  function planStepYou() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أنت`;
+      case "de":
+        return `Du`;
+      case "es":
+        return `Tú`;
+      case "fr":
+        return `Vous`;
+      case "ja":
+        return `あなた`;
+      case "ko":
+        return `나`;
+      case "pt-BR":
+        return `Você`;
+      case "zh-Hans":
+        return `你`;
+      case "zh-Hant":
+        return `你`;
+      case "en-XA":
+        return `[Ýöû ~]`;
+      case "ar-XB":
+        return `‮You‬`;
+    }
+    return `You`;
   }
   function policyAsksFirst() {
     switch (currentLanguage()) {
@@ -128228,10 +128309,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planPartStartsAfterAll,
     planPartStartsAfterAllButOne,
     planPartStartsAtApproval,
+    planPartsApproveAxis,
+    planPartsBarsNote,
     planPartsLead,
     planStepAsksAfter,
     planStepAsksAfterAll,
     planStepAsksAtApproval,
+    planStepYou,
     policyAsksFirst,
     policyCareBound,
     policyHelper,
@@ -132304,10 +132388,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planPartStartsAfterAll": [],
     "planPartStartsAfterAllButOne": [],
     "planPartStartsAtApproval": [],
+    "planPartsApproveAxis": [],
+    "planPartsBarsNote": [],
     "planPartsLead": [],
     "planStepAsksAfter": ["need"],
     "planStepAsksAfterAll": [],
     "planStepAsksAtApproval": [],
+    "planStepYou": [],
     "policyAsksFirst": [],
     "policyCareBound": [],
     "policyHelper": [],
@@ -145562,16 +145649,41 @@ a:hover {
   .inf-followup-title { color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .inf-followup-word { color: var(--fg-3); white-space: nowrap; }
   .inf-followup[data-followup="hold"] .inf-followup-word { color: var(--warn); }
-  /* When each part and step of a plan starts, drawn by the host at the start of a plan card's body, under the steps lead (planPartsStrip). */
+  /* When each part and step of a plan starts, drawn by the host as a chart after the plan's own words (planPartsStrip):
+     each row's words beside a track, a bar where it starts, and each wait a dashed line drawn row by row, so the rows
+     touch with no gap and every line's place is the row's own: --inf-gantt-y is the middle of a row's first line. */
   .inf-plan-parts { margin: var(--space-3) 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
   .inf-plan-parts-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: var(--space-1); }
-  .inf-plan-parts ol { list-style: none; margin: 0; padding: 0; }
-  .inf-plan-parts ol > li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
-  .inf-plan-parts ol > li + li { margin-top: var(--space-2); }
-  .inf-plan-part-n { min-width: 2ch; text-align: end; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
-  .inf-plan-parts strong { color: var(--fg-1); font-weight: 500; }
+  .inf-plan-parts ol { list-style: none; max-width: none; margin: 0; padding: calc(var(--text-xs) * 1.8) 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 0.8fr); column-gap: var(--space-2); }
+  .inf-plan-parts ol > li { --inf-gantt-y: calc(var(--space-1) + 0.75em); grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding: var(--space-1) 0; line-height: 1.5; }
+  .inf-plan-parts ol > li + li { border-top: 1px solid var(--line-1); }
+  .inf-plan-part-n { min-width: 2ch; text-align: end; font-family: var(--font-mono); font-size: var(--text-xs); line-height: calc(1.5 * var(--text-base)); color: var(--fg-3); }
+  [data-inf-plan-step] > .inf-plan-part-n { color: var(--captain); text-transform: uppercase; }
+  .inf-plan-parts strong { display: block; color: var(--fg-1); font-weight: 500; }
   .inf-plan-parts p { margin: 0; font-size: var(--text-sm); color: var(--fg-2); }
-  .inf-plan-parts ul { margin: 0; padding-left: var(--space-4); font-size: var(--text-sm); color: var(--fg-2); }
+  .inf-plan-parts ul { margin: 0; padding-inline-start: var(--space-4); font-size: var(--text-sm); color: var(--fg-2); }
+  .inf-plan-parts ul > li { margin: 0; }
+  .inf-plan-part-out { color: var(--fg-3); }
+  .inf-gantt { position: relative; align-self: stretch; margin-block: calc(-1 * var(--space-1)); margin-inline-end: var(--space-1); border-inline-start: 1px solid var(--accent); }
+  .inf-gantt > i { position: absolute; display: block; box-sizing: border-box; }
+  .inf-gantt-axis { position: absolute; inset-inline-start: 0; bottom: 100%; margin-bottom: 2px; font-size: var(--text-xs); line-height: 1.3; color: var(--accent); white-space: nowrap; }
+  .inf-gantt-bar { top: calc(var(--inf-gantt-y) - 5px); height: 10px; border: 1px solid var(--line-2); border-radius: var(--radius-s); background: var(--bg-3); }
+  .inf-gantt-step { border-color: var(--captain); background: var(--captain-dim); }
+  .inf-gantt-if { border-style: dashed; }
+  .inf-gantt-tick { top: calc(var(--inf-gantt-y) - 8px); height: 16px; width: 2px; margin-inline-start: -1px; background: var(--fg-2); }
+  .inf-gantt-mark { top: calc(var(--inf-gantt-y) - 5px); width: 10px; height: 10px; margin-inline-start: -5px; background: var(--fg-2); transform: rotate(45deg); }
+  .inf-gantt-v { width: 0; top: 0; bottom: 0; border-inline-start: 1px dashed var(--fg-3); }
+  .inf-gantt-from { top: calc(var(--inf-gantt-y) + 5px); }
+  .inf-gantt-to { bottom: auto; height: var(--inf-gantt-y); }
+  .inf-gantt-h { top: var(--inf-gantt-y); height: 0; border-top: 1px dashed var(--fg-3); }
+  .inf-gantt-note { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--fg-3); }
+  /* A plan card's steps only the captain can do, beside its chart (planStepsPanel): the after-merge strip's look. */
+  .inf-plan-steps { margin: var(--space-3) 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); color: var(--fg-2); }
+  .inf-plan-steps p { margin: 0; }
+  .inf-plan-steps-k { color: var(--warn); }
+  .inf-plan-steps ul { margin: var(--space-1) 0 0; padding-inline-start: var(--space-4); }
+  .inf-plan-steps li + li { margin-top: var(--space-2); }
+  .inf-plan-steps li > span { color: var(--fg-1); }
   .inf-fact-dot { vertical-align: -1px; margin-right: var(--space-1); }
   /* The rounds a cap counts, after a cell's words (factRoundsSvg), and the word held once the cap stands. */
   .inf-fact-rounds { vertical-align: -1px; margin-left: var(--space-2); }
