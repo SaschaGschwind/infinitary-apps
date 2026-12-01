@@ -165,31 +165,32 @@ function SecretsPage() {
       )?.focus();
     }
   }, [managing]);
-  const refresh = useCallback(() => window.infinitary.secrets.view().then(setView), []);
+  const live = useRef(true);
+  // Every read clears the unavailable line a failed read left, so a page that recovers says so.
+  const refresh = useCallback(async () => {
+    try {
+      const next = await window.infinitary.secrets.view();
+      if (!live.current) return;
+      setView(next);
+      setError(null);
+    } catch {
+      if (live.current) setError(SECRETS_WORDS.unavailable);
+    }
+  }, []);
+  useEffect(() => {
+    live.current = true;
+    void refresh();
+    const off = window.infinitary.secrets.onChange(() => void refresh());
+    return () => {
+      live.current = false;
+      off();
+    };
+  }, [refresh]);
   // A change made while the link was down sends no push: each return of the link reads the page again.
   const linkReturns = useShellStore((s) => s.linkReturns);
   useEffect(() => {
-    if (linkReturns > 0) refresh().catch(() => setError(SECRETS_WORDS.unavailable));
+    if (linkReturns > 0) void refresh();
   }, [linkReturns, refresh]);
-  useEffect(() => {
-    let live = true;
-    const reload = () => {
-      void window.infinitary.secrets
-        .view()
-        .then((next) => {
-          if (live) setView(next);
-        })
-        .catch(() => {
-          if (live) setError(SECRETS_WORDS.unavailable);
-        });
-    };
-    reload();
-    const off = window.infinitary.secrets.onChange(reload);
-    return () => {
-      live = false;
-      off();
-    };
-  }, []);
   const act: Act = async (input) => {
     setError(null);
     setBusy(true);
@@ -318,15 +319,20 @@ function SecretsPage() {
         .includes(query),
     )
     .sort((a, b) => a.label.localeCompare(b.label) || a.ref.localeCompare(b.ref));
-  const canWrite = view?.availability === "available" || view?.availability === "uninitialized";
+  // Setting storage up is the first mate's computer's own, so a window there adds nothing before it.
+  const setUpThere = there !== null && view?.availability === "uninitialized";
+  const canWrite =
+    view?.availability === "available" || (view?.availability === "uninitialized" && !setUpThere);
   const notEnabled = view?.availability === "not-enabled";
   const recoveryNeeded = view?.availability === "lost" || view?.availability === "tampered";
   const problem = view ? PROBLEM[view.availability] : undefined;
-  const entryNote = !canWrite
-    ? SECRETS_WORDS.unavailable
-    : editing
-      ? m.settingsSecretsFinishForm()
-      : undefined;
+  const entryNote = setUpThere
+    ? onlyThere(there)
+    : !canWrite
+      ? SECRETS_WORDS.unavailable
+      : editing
+        ? m.settingsSecretsFinishForm()
+        : undefined;
   // Where no use can be allowed, nothing the crew could use is added here
   // (docs/secrets.md, "On a computer that cannot confirm you").
   const crewOff = view ? secretsCrewOff(view) : false;
@@ -389,7 +395,8 @@ function SecretsPage() {
               </p>
             </div>
           ) : (
-            !canWrite && (
+            !canWrite &&
+            !setUpThere && (
               <div className="fm-secrets-notice">
                 <p>{m.settingsSecretsUnlockToUse()}</p>
                 <Button
@@ -493,13 +500,7 @@ function SecretsPage() {
                 variant="secondary"
                 data-secrets-move=""
                 off={!canWrite || crewOff}
-                note={
-                  !canWrite
-                    ? SECRETS_WORDS.unavailable
-                    : crewOff
-                      ? SECRETS_CREW_OFF_WORDS.note
-                      : undefined
-                }
+                note={!canWrite ? entryNote : crewOff ? SECRETS_CREW_OFF_WORDS.note : undefined}
                 onClick={() => startSecretsMove()}
               >
                 {m.settingsSecretsMove()}
@@ -522,7 +523,7 @@ function SecretsPage() {
                   <p>
                     {all.length
                       ? SECRETS_WORDS.noMatch
-                      : canWrite
+                      : canWrite || setUpThere
                         ? SECRETS_WORDS.noneYet
                         : SECRETS_WORDS.waitingStorage}
                   </p>
