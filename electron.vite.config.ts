@@ -150,6 +150,11 @@ export default defineConfig({
     server: {
       port: 5573,
       strictPort: true,
+      // A build or install beside the running dev server writes each copied
+      // file under a `.partial` name first (scripts/copy-ort-assets.mjs). On
+      // Windows that file is still locked while it is written, and watching
+      // it fails with EBUSY, which ends the dev server and the app with it.
+      watch: { ignored: ["**/*.partial"] },
     },
     build: {
       outDir: "out/renderer",
