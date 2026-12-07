@@ -150,6 +150,12 @@ export default defineConfig({
     server: {
       port: 5573,
       strictPort: true,
+      // An install or build beside a running dev server copies the ORT files
+      // under a `.partial` name first (scripts/copy-ort-assets.mjs). On
+      // Windows, watching that file while the copy still holds it open fails
+      // with EBUSY, and the watcher's unhandled error ends the dev server and
+      // the app with it.
+      watch: { ignored: ["**/*.partial"] },
     },
     build: {
       outDir: "out/renderer",
