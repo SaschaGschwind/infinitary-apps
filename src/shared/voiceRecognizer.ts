@@ -18,10 +18,15 @@ export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
 /** The sample rate Whisper expects: 16kHz mono. */
 export const WHISPER_SAMPLE_RATE = 16_000;
 
-/** The pipeline: WebGPU, fp16 encoder and q4 merged decoder (the files the host downloads). */
+/**
+ * The pipeline: the processor, int8 encoder and q4 merged decoder (the files
+ * the host downloads). On an integrated graphics chip the int8 encoder on the
+ * processor ran a recording in about 4 s against 14 s for the fp16 encoder on
+ * WebGPU.
+ */
 export const WHISPER_PIPELINE_OPTIONS = {
-  device: "webgpu",
-  dtype: { encoder_model: "fp16", decoder_model_merged: "q4" },
+  device: "cpu",
+  dtype: { encoder_model: "int8", decoder_model_merged: "q4" },
 } as const;
 
 /**
@@ -105,26 +110,13 @@ export type WhisperTokens = {
   task_to_id?: Record<string, number>;
 };
 
-/** One row of next-token scores per sequence, as a logits processor sees them. */
-export type NextTokenScores = { [row: number]: { data: Float32Array } | undefined };
-
 /**
  * A loaded transformers.js speech pipeline, as far as the recognizer uses
- * it: audio in, its output out, and the processor and model beneath it.
+ * it: audio in, its output out, and the model's special tokens.
  */
 export type Transcriber = {
   (audio: Float32Array, options: WhisperTranscribeOptions): Promise<unknown>;
-  /** Log-mel features of up to one 30 s window, as the model reads them. */
-  processor: (audio: Float32Array) => Promise<{ input_features: unknown }>;
-  model: {
-    generation_config: WhisperTokens | null;
-    generate: (request: {
-      inputs: unknown;
-      decoder_input_ids: number[];
-      max_new_tokens: number;
-      logits_processor: Array<(inputIds: unknown[], scores: NextTokenScores) => NextTokenScores>;
-    }) => Promise<{ tolist: () => Array<Array<bigint | number>> }>;
-  };
+  model: { generation_config: WhisperTokens | null };
 };
 
 function outputText(output: unknown): string {
@@ -133,48 +125,28 @@ function outputText(output: unknown): string {
   return String(text).trim();
 }
 
+/** The language every recording is decoded in: Swiss German and German speech both come out as written German. */
+const DICTATION_LANGUAGE_TOKEN = "<|de|>";
+
 /**
- * The prompt a recording is decoded with: <|startoftranscript|>, the
- * language Whisper hears in its first 30 s, and <|transcribe|>.
- * transformers.js leaves Whisper's language detection unimplemented and
- * decodes in English when it is named no language, which turned Mandarin
- * dictation into an English translation (INF-608). This is the detection
- * Whisper's own transcription runs: one decoder step after
- * <|startoftranscript|>, its choice limited to the language tokens. The
- * prompt carries the token itself, so a language the library has no name
- * for, such as Cantonese (<|yue|>), decodes too. Null for a model with no
- * language tokens, which decodes as it always has.
+ * The prompt a recording is decoded with: <|startoftranscript|>, German and
+ * <|transcribe|>. Naming the language skips Whisper's own detection, which
+ * cost a second encoder pass per recording (about 6 s on an integrated
+ * graphics chip), and keeps Swiss German speech, which detection sometimes
+ * took for Dutch, in written German. Null for a model without that token,
+ * which decodes as it always has.
  */
-async function languagePrompt(asr: Transcriber, audio: Float32Array): Promise<number[] | null> {
+function languagePrompt(asr: Transcriber): number[] | null {
   const tokens = asr.model.generation_config;
+  const german = tokens?.lang_to_id?.[DICTATION_LANGUAGE_TOKEN];
   const transcribe = tokens?.task_to_id?.transcribe;
-  const languages = new Set(Object.values(tokens?.lang_to_id ?? {}));
-  if (!tokens || transcribe === undefined || languages.size === 0) return null;
-  const window = audio.subarray(0, WHISPER_SAMPLE_RATE * WHISPER_TRANSCRIBE_OPTIONS.chunk_length_s);
-  const { input_features } = await asr.processor(window);
-  const onlyLanguages = (inputIds: unknown[], scores: NextTokenScores) => {
-    for (let row = 0; row < inputIds.length; row++) {
-      const data = scores[row]?.data;
-      if (!data) continue;
-      for (let token = 0; token < data.length; token++) {
-        if (!languages.has(token)) data[token] = Number.NEGATIVE_INFINITY;
-      }
-    }
-    return scores;
-  };
-  const sequences = await asr.model.generate({
-    inputs: input_features,
-    decoder_input_ids: [tokens.decoder_start_token_id],
-    max_new_tokens: 1,
-    logits_processor: [onlyLanguages],
-  });
-  const heard = Number(sequences.tolist()[0]?.at(-1));
-  return languages.has(heard) ? [tokens.decoder_start_token_id, heard, transcribe] : null;
+  if (!tokens || german === undefined || transcribe === undefined) return null;
+  return [tokens.decoder_start_token_id, german, transcribe];
 }
 
-/** Words from `audio`, decoded in the language Whisper hears in it. */
+/** Words from `audio`, decoded in German. */
 async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown> {
-  const prompt = await languagePrompt(asr, audio);
+  const prompt = languagePrompt(asr);
   return asr(
     audio,
     prompt
@@ -219,9 +191,8 @@ export function createRecognizerHandler(
     try {
       const asr = await transcriber();
       if (request.type === "init") {
-        // One pass on 0.5 s of silence, language detection included,
-        // compiles the shaders now, so the first real transcription is not
-        // several times slower.
+        // One pass on 0.5 s of silence initializes the runtime now, so the
+        // first real transcription is not several times slower.
         if (asr && !warmedUp) {
           try {
             await recognize(asr, new Float32Array(WHISPER_SAMPLE_RATE / 2));
@@ -264,7 +235,7 @@ export type StartRecognizer = (events: {
 }) => RecognizerConnection;
 
 /** How long a recognizer with nothing to do keeps its model loaded. */
-export const RECOGNIZER_IDLE_MS = 3 * 60_000;
+export const RECOGNIZER_IDLE_MS = 30 * 60_000;
 
 type Pending = { resolve: (text: string) => void; reject: (error: Error) => void };
 

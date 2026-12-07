@@ -15,9 +15,9 @@ export const VOICE_MODEL_REPO = "onnx-community/whisper-large-v3-turbo";
 export const VOICE_MODEL_REVISION = "360ebcde2559d60bb474678be3c1de9ef347d01a";
 
 /**
- * Exactly the files transformers.js requests for this model on WebGPU with
- * `dtype: { encoder_model: "fp16", decoder_model_merged: "q4" }`. The
- * encoder fp16 weight is self-contained (no external `.onnx_data`). Keep in
+ * Exactly the files transformers.js requests for this model on the processor
+ * with `dtype: { encoder_model: "int8", decoder_model_merged: "q4" }`. The
+ * encoder int8 weight is self-contained (no external `.onnx_data`). Keep in
  * sync with `WHISPER_PIPELINE_OPTIONS` (@shared/voiceRecognizer).
  */
 export const VOICE_MODEL_FILES = [
@@ -26,7 +26,7 @@ export const VOICE_MODEL_FILES = [
   "preprocessor_config.json",
   "tokenizer.json",
   "tokenizer_config.json",
-  "onnx/encoder_model_fp16.onnx",
+  "onnx/encoder_model_int8.onnx",
   "onnx/decoder_model_merged_q4.onnx",
 ] as const;
 

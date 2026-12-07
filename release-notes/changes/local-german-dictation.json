@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-german-dictation",
+      "reason": "Local tuning of this computer's dictation (fixed German, processor int8 encoder, 30 minute model lifetime); not a change for release."
+    }
+  ]
+}

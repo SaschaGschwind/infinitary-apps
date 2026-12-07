@@ -57,15 +57,59 @@ function read(path: string): string | undefined {
 }
 
 /**
+ * The file in the home that names personal skills no crewmate is handed,
+ * `{"excludeSkills": ["name", ...]}`. A skill the person uses in their own
+ * agent can carry a procedure that competes with the crew's own, such as a
+ * delivery procedure of its own; the file keeps it in their folder and off
+ * every crew session, as the skill `infinitary-axi setup` writes is kept.
+ */
+export const PERSONAL_EXCLUDE_FILE = join(".infinitary", "personal-resources.json");
+
+/**
+ * The skill names the home's exclusion file names. No file excludes nothing.
+ * A file that is unreadable or not of the declared shape refuses with its
+ * path rather than serving every skill, because the person wrote it to keep
+ * a skill away from the crew.
+ */
+export function excludedPersonalSkills(home: string): ReadonlySet<string> {
+  const path = join(home, PERSONAL_EXCLUDE_FILE);
+  let text: string;
+  try {
+    const stat = statSync(path);
+    if (!stat.isFile() || stat.size > PERSONAL_FILE_BYTES) {
+      throw new Error(`${path} is not a file of at most ${PERSONAL_FILE_BYTES} bytes`);
+    }
+    text = readFileSync(path, "utf8").replace(/^﻿/, "");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Set();
+    throw error;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(`${path} is not JSON`);
+  }
+  const names = (parsed as { excludeSkills?: unknown } | null)?.excludeSkills;
+  if (!Array.isArray(names) || !names.every((name) => typeof name === "string")) {
+    throw new Error(`${path} needs "excludeSkills": a list of skill names`);
+  }
+  return new Set(names);
+}
+
+/**
  * Read only this running user's home. Of settings, only which Claude Code
  * plugins are on; never hooks, MCP configuration or any other plugin part.
+ * A skill the project names, or the home's exclusion file
+ * (`PERSONAL_EXCLUDE_FILE`) names, is not served.
  */
 export function personalResources(
   home: string = homedir(),
-  excluded: ReadonlySet<string> = new Set(),
+  projectNames: ReadonlySet<string> = new Set(),
   // Unknown is never on: a caller that read no setting serves no plugin.
   source: PersonalPluginSource = { enabled: undefined },
 ): PersonalResources {
+  const excluded = new Set([...projectNames, ...excludedPersonalSkills(home)]);
   let instructions: ProjectInstructions | undefined;
   for (const name of PERSONAL_INSTRUCTION_FILES) {
     const path = join(home, name);

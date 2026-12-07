@@ -68,7 +68,7 @@ export function voiceHelperStarter(options: VoiceHelperOptions): StartRecognizer
 
 /**
  * The voice helper as the main process holds it: started on the first
- * recording, ended after three idle minutes, started again on the next.
+ * recording, ended after thirty idle minutes, started again on the next.
  */
 export function createVoiceHelper(options: VoiceHelperOptions): RecognizerClient {
   return new RecognizerClient(voiceHelperStarter(options));
